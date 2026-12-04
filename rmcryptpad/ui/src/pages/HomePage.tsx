@@ -256,24 +256,24 @@ export const HomePage = ({ data }: HomePageProps) => {
           <Button
             variant="outline"
             size="lg"
-            className="w-full h-auto py-6 cursor-pointer border-2 border-primary/30 hover:border-primary hover:bg-primary/10 hover:shadow-[0_0_18px_2px_hsl(var(--primary)/0.25)] transition-all duration-200 rounded-xl group"
+            className="w-full h-auto whitespace-normal px-4 py-5 sm:px-6 sm:py-6 cursor-pointer border-2 border-primary/30 hover:border-primary hover:bg-primary/10 hover:shadow-[0_0_18px_2px_hsl(var(--primary)/0.25)] transition-all duration-200 rounded-xl group"
           >
-            <div className="flex items-center gap-4 w-full">
+            <div className="flex items-center gap-3 sm:gap-4 w-full min-w-0">
               <img
                 src="/ui/cryptpad/assets/cryptpad-mark.svg"
                 alt=""
                 aria-hidden="true"
-                className="w-10 h-10 shrink-0 group-hover:scale-110 transition-transform duration-200"
+                className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 group-hover:scale-110 transition-transform duration-200"
               />
-              <div className="flex flex-col items-start text-left min-w-0">
-                <span className="text-xl font-bold text-white tracking-tight group-hover:text-primary transition-colors duration-200">
+              <div className="flex flex-1 flex-col items-start text-left min-w-0">
+                <span className="max-w-full text-lg sm:text-xl font-bold text-white tracking-tight [overflow-wrap:anywhere] group-hover:text-primary transition-colors duration-200">
                   {t("home.loginAction")}
                 </span>
-                <span className="text-sm text-muted-foreground font-normal">
+                <span className="max-w-full text-sm text-muted-foreground font-normal [overflow-wrap:anywhere]">
                   {t("home.loginInfo", { callsign: meta.callsign })}
                 </span>
               </div>
-              <ExternalLink className="w-5 h-5 ml-auto shrink-0 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
+              <ExternalLink className="w-5 h-5 ml-auto self-start shrink-0 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
             </div>
           </Button>
         </a>
