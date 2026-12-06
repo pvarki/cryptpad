@@ -1,0 +1,25 @@
+--- a/node_modules/cryptpad-server/build/front.js
++++ b/node_modules/cryptpad-server/build/front.js
+@@ -5180,2 +5180,6 @@
+             const body = Util.clone(req.body) || {};
++            // Only the Keycloak plugin can register an account in this deployment.
++            if (body.command === 'WRITE_BLOCK' || body.command === 'TOTP_WRITE_BLOCK') {
++                return void res.status(403).json({error: 'E_RESTRICTED', errorCode: 'E_RESTRICTED'});
++            }
+             const cookies = req.cookies;
+--- a/node_modules/cryptpad-server/build/core.js
++++ b/node_modules/cryptpad-server/build/core.js
+@@ -7550,5 +7550,4 @@
+     COMMANDS.MFA_CHECK = NOAUTH.MFA_CHECK;
+-    COMMANDS.WRITE_BLOCK = NOAUTH.WRITE_BLOCK;
+     COMMANDS.REMOVE_BLOCK = NOAUTH.REMOVE_BLOCK;
+-    const TOTP = [ "TOTP_SETUP", "TOTP_VALIDATE", "TOTP_MFA_CHECK", "TOTP_REVOKE", "TOTP_WRITE_BLOCK", "TOTP_REMOVE_BLOCK" ];
++    const TOTP = [ "TOTP_SETUP", "TOTP_VALIDATE", "TOTP_MFA_CHECK", "TOTP_REVOKE", "TOTP_REMOVE_BLOCK" ];
+     const TotpCommands = StorageCommands.add(TOTP, [ "TOTP_MFA_CHECK" ]);
+--- a/src/common/outer/http-command.js
++++ b/src/common/outer/http-command.js
+@@ -67,3 +67,3 @@
+                     if (data) { console.error(data); }
+-                    return void cb(err);
++                    return void cb(err, data);
+                 }

@@ -1,0 +1,23 @@
+--- a/node_modules/cryptpad-server/build/front.js
++++ b/node_modules/cryptpad-server/build/front.js
+@@ -5380,2 +5380,9 @@
+             Env.wss.on("connection", (socket, req) => {
++                // Renew at the public ingress so it rechecks the certificate.
++                const renewal = setTimeout(() => socket.close(1012, 'Certificate recheck'), 59_000);
++                const deadline = setTimeout(() => socket.terminate(), 60_000);
++                socket.once('close', () => {
++                    clearTimeout(renewal);
++                    clearTimeout(deadline);
++                });
+                 if (!Env.active) {
+--- a/node_modules/netflux-websocket/netflux-client.js
++++ b/node_modules/netflux-websocket/netflux-client.js
+@@ -569,2 +569,3 @@
+                 ctx.ws = null;
++                var restarting = ctx.uid && evt.code === 1012;
+                 if (ctx.uid) {
+@@ -582,3 +583,3 @@
+                 // If the following line is turned async, we need another way to detect intentional close
+-                setTimeoutX(ctx, connectWs, (ctx.uid) ? 0 : RECONNECT_LOOP_CYCLE);
++                setTimeoutX(ctx, connectWs, restarting ? 0 : RECONNECT_LOOP_CYCLE);
+             };
