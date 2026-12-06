@@ -1,79 +1,20 @@
-# Local CryptPad
+# CryptPad for OpenDefence
 
-This project brings up a fully local CryptPad stack with Docker Compose using the recommended two-origin model and an `rmcryptpad` sidecar for the Deploy App / Rasenmaeher integration flow:
+This repository packages CryptPad, its Keycloak SSO configuration, and the Rasenmaeher product adapter and Deploy App guide. OpenDefence provides the Keycloak realm, mTLS ingress, and product registration. The default quota is 250 MB per personal or team CryptDrive. Operators can configure individual quotas through CryptPad.
 
-- `https://cryptpad.localhost:8443`
-- `https://sandbox.cryptpad.localhost:8443`
-- `https://rmcryptpad.localhost:8443`
+The `2026.10.0-261206` server image packages CryptPad 2026.10.2 and SSO 1.0.0. The optional Euro-Office binaries are omitted. Rich text, code, and Markdown slides are available. [CryptPad release](https://github.com/cryptpad/cryptpad/releases/tag/2026.10.2) · [SSO release](https://github.com/cryptpad/sso/releases/tag/1.0.0)
 
-The local stack includes:
+The Keycloak integration supports fresh deployments. Returning users are identified by their Keycloak subject. Keep the product data, login salt, client registration, and realm when restarting the deployment. [OpenDefence user guide](https://docs.opendefence.fi/en/guides/cryptpad-guide)
 
-- upstream CryptPad
-- official CryptPad SSO plugin configured for `rmcryptpad`
-- `rmcryptpad` FastAPI sidecar with PostgreSQL persistence
-- Nginx for HTTPS, websocket proxying, and local host routing
+## Local verification
 
-The stack generates a self-signed local certificate on first boot.
-
-If you are upgrading an older local checkout from the earlier two-host setup, delete `volumes/nginx/certs/cryptpad.local.pem` and `volumes/nginx/certs/cryptpad.local-key.pem` once before restarting so the regenerated cert includes `rmcryptpad.localhost`.
-
-## Start
+From this checkout, run the image tests and the standalone Compose integration test with Docker running.
 
 ```bash
-printf 'CPAD_UID=%s\nCPAD_GID=%s\n' "$(id -u)" "$(id -g)" > .env
-docker compose up -d --build
+sh tests/test_cryptpad_image.sh
+bash tests/test_compose_smoke.sh
 ```
 
-Check the running services:
+The Compose test starts an isolated Keycloak test realm, signs a user in with the packaged SSO plugin, and checks that the browser worker reconnects after certificate revalidation. It removes its temporary project on completion. The OpenDefence platform repository runs the full Kubernetes enrollment and browser tests.
 
-```bash
-docker compose ps
-```
-
-## Open
-
-```text
-https://cryptpad.localhost:8443
-https://sandbox.cryptpad.localhost:8443
-https://rmcryptpad.localhost:8443
-```
-
-Your browser will warn about the local self-signed certificate. Accept the warning to continue local testing.
-
-If you want command-line certificate validation without `-k`, use the generated local cert:
-
-```bash
-curl --cacert volumes/nginx/certs/cryptpad.local.pem -I https://cryptpad.localhost:8443
-curl --cacert volumes/nginx/certs/cryptpad.local.pem -I https://sandbox.cryptpad.localhost:8443
-curl --cacert volumes/nginx/certs/cryptpad.local.pem https://rmcryptpad.localhost:8443/.well-known/openid-configuration
-```
-
-## First-run checks
-
-Get the onboarding URL from the CryptPad logs:
-
-```bash
-docker compose logs cryptpad
-```
-
-After the instance is up, run the diagnostics page:
-
-```text
-https://cryptpad.localhost:8443/checkup/
-```
-
-## Operator notes
-
-The living setup runbook is in `Manual.MD`.
-
-Repo-local verification covers the product services, SSO image wiring, OIDC discovery, UI asset delivery, and the local Docker Compose runtime.
-
-Full browser mTLS login, Deploy App product-card rendering, and Rasenmaeher user-callback flow are validated from the local-only `cryptpad-development` branch in `/home/elderx/dev/docker-rasenmaeher-integration`.
-
-## Current State
-
-At the moment this stack is up locally and responding on all three local hosts. To get the current first-admin onboarding URL for the active data set, run:
-
-```bash
-docker compose logs --no-color cryptpad
-```
+For an interactive Compose session with a registered Keycloak client, see the [local setup manual](Manual.MD).

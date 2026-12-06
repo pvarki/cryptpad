@@ -16,9 +16,9 @@ services:
       context: .
       dockerfile: docker/cryptpad/Dockerfile
       args:
-        CRYPTPAD_VERSION: ${CRYPTPAD_VERSION:-2025.9.0}
+        CRYPTPAD_VERSION: ${CRYPTPAD_VERSION:-2026.10.2}
         NODE_IMAGE: ${CRYPTPAD_NODE_IMAGE:-node:22-bookworm-slim@sha256:4f77a690f2f8946ab16fe1e791a3ac0667ae1c3575c3e4d0d4589e9ed5bfaf3d}
-    image: local/cryptpad:${CRYPTPAD_VERSION:-2025.9.0}
+    image: local/cryptpad:${CRYPTPAD_VERSION:-2026.10.2}
     depends_on:
       perm-init:
         condition: service_completed_successfully
@@ -26,23 +26,20 @@ services:
         condition: service_healthy
     user: "${CPAD_UID:-4001}:${CPAD_GID:-4001}"
     environment:
-      CPAD_MAIN_DOMAIN: ${CPAD_MAIN_DOMAIN:-https://cryptpad.localhost:8443}
-      CPAD_SANDBOX_DOMAIN: ${CPAD_SANDBOX_DOMAIN:-https://sandbox.cryptpad.localhost:8443}
-      CPAD_MAX_WORKERS: ${CPAD_MAX_WORKERS:-4}
-      CPAD_SSO_NAME: ${CPAD_SSO_NAME:-rmcryptpad}
-      CPAD_SSO_ISSUER: ${CPAD_SSO_ISSUER:-https://rmcryptpad.localhost:8443}
-      CPAD_SSO_CLIENT_ID: ${CPAD_SSO_CLIENT_ID:-cryptpad}
-      CPAD_SSO_CLIENT_SECRET: ${CPAD_SSO_CLIENT_SECRET:-change-me}
-      CPAD_CONF: /cryptpad/config/config.js
+      CRYPTPAD_PUBLIC_ORIGIN: ${CPAD_MAIN_DOMAIN:-https://cryptpad.localhost:8443}
+      CRYPTPAD_SANDBOX_ORIGIN: ${CPAD_SANDBOX_DOMAIN:-https://sandbox.cryptpad.localhost:8443}
+      CPAD_MAX_WORKERS: ${CPAD_MAX_WORKERS:-1}
+      CPAD_SSO_ISSUER: ${CPAD_SSO_ISSUER:?Set the platform Keycloak realm issuer}
+      NODE_EXTRA_CA_CERTS: ${CPAD_CA_FILE:-}
       HOME: /tmp
     volumes:
       - ./volumes/cryptpad/blob:/cryptpad/blob
       - ./volumes/cryptpad/block:/cryptpad/block
       - ./volumes/cryptpad/data:/cryptpad/data
       - ./volumes/cryptpad/files:/cryptpad/datastore
+      - ./volumes/ca_public:/ca_public:ro
     expose:
       - "3000"
-      - "3003"
     init: true
     restart: unless-stopped
     healthcheck:
@@ -111,15 +108,11 @@ services:
       RMCRYPTPAD_DATABASE_DATABASE: ${RMCRYPTPAD_DATABASE_DATABASE:-rmcryptpad}
       RMCRYPTPAD_PUBLIC_URL: ${RMCRYPTPAD_PUBLIC_URL:-https://cryptpad.localhost:8443}
       RMCRYPTPAD_PUBLIC_SANDBOX_URL: ${RMCRYPTPAD_PUBLIC_SANDBOX_URL:-https://sandbox.cryptpad.localhost:8443}
-      RMCRYPTPAD_OIDC_ISSUER: ${RMCRYPTPAD_OIDC_ISSUER:-https://rmcryptpad.localhost:8443}
-      RMCRYPTPAD_OIDC_CLIENT_ID: ${RMCRYPTPAD_OIDC_CLIENT_ID:-cryptpad}
-      RMCRYPTPAD_OIDC_CLIENT_SECRET: ${RMCRYPTPAD_OIDC_CLIENT_SECRET:-change-me}
+      RMCRYPTPAD_OIDC_ISSUER: ${CPAD_SSO_ISSUER:?Set the platform Keycloak realm issuer}
       RMCRYPTPAD_RMCN: ${RMCRYPTPAD_RMCN:-rasenmaeher}
       RMCRYPTPAD_UI_DIR: /opt/ui/cryptpad
     expose:
       - "8000"
-    volumes:
-      - ./volumes/rmcryptpad/oidc:/data/oidc
     init: true
     read_only: true
     tmpfs:

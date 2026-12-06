@@ -3,7 +3,7 @@
 .env
 .worktrees
 volumes
-rmcryptpad/.pytest-oidc
+tests/smoke-realm.json
 rmcryptpad/.pytest_cache
 rmcryptpad/ui/dist
 rmcryptpad/ui/node_modules
