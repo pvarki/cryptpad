@@ -11,7 +11,7 @@ from rmcryptpad.web.application import get_app_no_init
 
 
 def _product_headers(certcn: str) -> dict[str, str]:
-    return {"X-ClientCert-DN": f"CN={certcn},O=RM", "X-SSL-Client-Verify": "SUCCESS"}
+    return {"l5d-client-id": certcn}
 
 
 def _payload(certcn: str) -> dict[str, str]:
@@ -48,3 +48,17 @@ async def test_interop_add_and_authz_return_product_credentials(
 
     product = await Product.by_cn("cryptpad.localhost")
     assert product.certcn == "cryptpad.localhost"
+
+
+def test_unregistered_peer_cannot_fetch_credentials(dbinstance: None) -> None:
+    """An authenticated peer only gets its own registered product credentials."""
+    _ = dbinstance
+    client = TestClient(get_app_no_init())
+    headers = {"l5d-client-id": "unregistered-product"}
+    assert client.get("/api/v1/interop/authz", headers=headers).status_code == 403
+    assert (
+        client.post(
+            "/api/v1/interop/add", headers=headers, json=_payload("another")
+        ).status_code
+        == 403
+    )

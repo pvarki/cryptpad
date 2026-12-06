@@ -247,20 +247,18 @@ export const HomePage = ({ data }: HomePageProps) => {
     <div className="space-y-8">
       {/* Launch CryptPad Button */}
       <div className="flex justify-center">
-        <a
-          href={loginUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-disabled={!loginUrl}
-          className={
-            loginUrl ? "w-full" : "w-full pointer-events-none opacity-60"
-          }
+        <Button
+          asChild
+          variant="outline"
+          size="lg"
+          className="w-full h-auto py-6 cursor-pointer border-2 border-primary/30 hover:border-primary hover:bg-primary/10 hover:shadow-[0_0_18px_2px_hsl(var(--primary)/0.25)] transition-all duration-200 rounded-xl group"
         >
-          <Button
-            disabled={!loginUrl}
-            variant="outline"
-            size="lg"
-            className="w-full h-auto py-6 cursor-pointer border-2 border-primary/30 hover:border-primary hover:bg-primary/10 hover:shadow-[0_0_18px_2px_hsl(var(--primary)/0.25)] transition-all duration-200 rounded-xl group"
+          <a
+            href={loginUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!loginUrl}
+            className={loginUrl ? undefined : "pointer-events-none opacity-60"}
           >
             <div className="flex items-center gap-4 w-full">
               <img
@@ -279,8 +277,8 @@ export const HomePage = ({ data }: HomePageProps) => {
               </div>
               <ExternalLink className="w-5 h-5 ml-auto shrink-0 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
             </div>
-          </Button>
-        </a>
+          </a>
+        </Button>
       </div>
 
       {/* How to use CryptPad's features */}

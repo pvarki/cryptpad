@@ -12,20 +12,30 @@ RUN npm install -g pnpm@10 \
 COPY rmcryptpad/ui/ ./
 RUN pnpm build
 
+FROM ${PYTHON_IMAGE} AS python-builder
+
+WORKDIR /app
+RUN pip install --no-cache-dir poetry==2.5.1 && python -m venv /opt/venv
+ENV VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:${PATH}"
+COPY rmcryptpad/pyproject.toml rmcryptpad/poetry.lock rmcryptpad/README.md ./
+RUN poetry install --only main --no-root --no-interaction
+COPY rmcryptpad/src ./src
+RUN poetry build --format wheel && pip install --no-deps dist/*.whl
+
 FROM ${PYTHON_IMAGE} AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/opt/venv/bin:${PATH}"
 
 WORKDIR /app
 
-COPY rmcryptpad/pyproject.toml rmcryptpad/README.md /app/
-COPY rmcryptpad/src /app/src
+COPY --from=python-builder /opt/venv /opt/venv
 COPY rmcryptpad/docker /app/docker
 COPY --from=ui-builder /build/rmcryptpad/ui/dist /opt/ui/cryptpad
 
-RUN useradd --create-home --shell /usr/sbin/nologin --uid 4001 rmcryptpad \
-    && pip install --no-cache-dir .
+RUN useradd --create-home --shell /usr/sbin/nologin --uid 4001 rmcryptpad
 
 USER rmcryptpad
 

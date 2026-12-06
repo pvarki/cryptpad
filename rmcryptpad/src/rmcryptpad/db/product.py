@@ -6,6 +6,7 @@ import secrets
 import string
 from typing import Self
 
+from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Field, select
 
 from .base import ORMBaseModel
@@ -44,15 +45,12 @@ class Product(ORMBaseModel, table=True):
     @classmethod
     async def create_or_update(cls, *, certcn: str) -> Self:
         """Create or re-enable a product interop row."""
+        statement = insert(cls).values(certcn=certcn, api_username=certcn)
+        # Repeated or concurrent registrations must keep the original credentials.
+        statement = statement.on_conflict_do_update(
+            index_elements=["certcn"], set_={"deleted": None}
+        )
         with EngineWrapper.get_session() as session:
-            statement = select(cls).where(cls.certcn == certcn)
-            obj = session.exec(statement).first()
-            if obj is None:
-                obj = cls(certcn=certcn, api_username=certcn)
-            else:
-                obj.api_username = certcn
-                obj.deleted = None
-            session.add(obj)
+            session.execute(statement)
             session.commit()
-            session.refresh(obj)
-        return obj
+        return await cls.by_cn(certcn)
