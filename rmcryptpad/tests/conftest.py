@@ -4,9 +4,7 @@
 
 from __future__ import annotations
 
-import asyncio
 import datetime
-import shutil
 import sys
 from pathlib import Path
 from typing import AsyncGenerator, Generator
@@ -54,7 +52,9 @@ def build_cert_pem(common_name: str) -> str:
 
 def rm_headers() -> dict[str, str]:
     """Return mTLS headers simulating the Rasenmaeher control plane."""
-    return {"X-ClientCert-DN": "CN=rasenmaeher,O=RM", "X-SSL-Client-Verify": "SUCCESS"}
+    return {
+        "l5d-client-id": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
+    }
 
 
 def make_user_payload(callsign: str) -> dict[str, str]:
@@ -81,19 +81,14 @@ def docker_compose_file() -> str:
 def session_env_config() -> Generator[None, None, None]:
     """Shared env defaults for rmcryptpad tests."""
     patch = pytest.MonkeyPatch()
-    oidc_key_dir = ROOT / ".pytest-oidc"
     patch.setenv("RMCRYPTPAD_DATABASE_PASSWORD", "rmcryptpadtestpwd")
     patch.setenv("RMCRYPTPAD_DATABASE_USER", "rmcryptpad")
     patch.setenv("RMCRYPTPAD_DATABASE_DATABASE", "rmcryptpad")
     patch.setenv("RMCRYPTPAD_DATABASE_DRIVER", "postgresql+psycopg2")
-    patch.setenv("RMCRYPTPAD_OIDC_KEY_DIR", str(oidc_key_dir))
-    patch.setenv("RMCRYPTPAD_OIDC_ISSUER", "https://rmcryptpad.localhost:8443")
-    patch.setenv("RMCRYPTPAD_OIDC_CLIENT_ID", "cryptpad")
-    patch.setenv("RMCRYPTPAD_OIDC_CLIENT_SECRET", "cryptpad-secret")
-    patch.setenv("RMCRYPTPAD_OIDC_CODE_TTL_SECONDS", "300")
-    patch.setenv("RMCRYPTPAD_OIDC_TOKEN_TTL_SECONDS", "3600")
+    patch.setenv("MTLS_TRUST_L5D", "true")
+    patch.setenv("MTLS_REQUIRE_L5D", "true")
+    patch.setenv("RMCRYPTPAD_RMCN", rm_headers()["l5d-client-id"])
     yield None
-    shutil.rmtree(oidc_key_dir, ignore_errors=True)
     patch.undo()
 
 
@@ -114,17 +109,12 @@ async def dbinstance(
         from rmcryptpad.config import (  # pylint: disable=import-outside-toplevel
             DBSettings,
         )
-        from rmcryptpad.oidc.keys import (  # pylint: disable=import-outside-toplevel
-            OIDCKeyManager,
-        )
         from rmcryptpad.db.engine import (  # pylint: disable=import-outside-toplevel
             EngineWrapper,
         )
 
         DBSettings._singleton = None  # pylint: disable=protected-access
         EngineWrapper._singleton = None  # pylint: disable=protected-access
-        OIDCKeyManager._singleton = None  # pylint: disable=protected-access
-        await asyncio.sleep(1.0)
         from rmcryptpad.db.dbinit import (  # pylint: disable=import-outside-toplevel
             drop_db,
             init_db,

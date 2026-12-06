@@ -4,19 +4,19 @@
       "steps": {
         "onword": {
           "title": "Andra filformat",
-          "description": "Även om CryptPad inte stöder realtidsredigering av t.ex. .docx-filer i webbläsaren kan du dela dem via CryptDrive och redigera dem lokalt."
+          "description": "Du kan också dela en befintlig fil genom att ladda upp den till CryptDrive. Mottagarna kan ladda ner en kopia och öppna den i en app som stöder filformatet."
         },
         "collaborate": {
           "description": "Skriv ett dokument samtidigt med andra.",
           "title": "Realtidssamarbete"
         },
         "create": {
-          "description": "Klicka på '+' i instrumentpanelen och välj 'Rich Text'. Ett nytt krypterat dokument skapas.",
+          "description": "Välj Ny i CryptDrive och sedan Rich text. Välj ett tomt dokument eller en mall och klicka på Skapa.",
           "title": "Skapa ett dokument"
         },
         "intro": {
-          "description": "CryptPad stöder skapande och redigering av RTF-dokument i realtid direkt i webbläsaren.",
-          "title": "RTF-textdokument"
+          "description": "Med Rich text kan ni skriva och formatera ett dokument tillsammans i webbläsaren. Alla med en redigeringslänk ser ändringarna direkt.",
+          "title": "Formaterade textdokument"
         },
         "share": {
           "description": "Du kan också diskutera dokumentet direkt i dokumentredigeringsvyn.",
@@ -54,28 +54,28 @@
       "steps": {
         "onword": {
           "title": "Andra filformat",
-          "description": "Även om CryptPad inte stöder realtidsredigering av t.ex. PowerPoint-filer i webbläsaren kan du dela dem via CryptDrive och redigera och presentera dem lokalt."
+          "description": "Du kan också ladda upp ett färdigt bildspel till CryptDrive. Dela filen så att mottagarna kan ladda ner den och visa bildspelet i den app där det skapades."
         },
         "create": {
-          "description": "Klicka på '+' och välj 'Slide'",
+          "description": "Välj Ny i CryptDrive och sedan Markdown bilder. Välj ett tomt bildspel eller en mall och klicka på Skapa.",
           "title": "Börja skapa en presentation"
         },
         "intro": {
-          "description": "CryptPad inkluderar ett Markdown-baserat presentationsverktyg för att snabbt skapa bildspel. Till skillnad från traditionell PowerPoint skriver du din presentation som text och verktyget placerar den i presentationen.",
-          "title": "Skapa presentationer"
+          "description": "Skriv rubriker, listor och annat innehåll i Markdown. Förhandsvisningen visar hur bilderna ser ut för publiken.",
+          "title": "Skapa ett bildspel i Markdown"
         },
         "present": {
-          "description": "Skriv dina bilder som text till vänster som visas. Separera bilder med '---'. Klicka på 'Presentera' för att gå in i helskärmsläge. Navigera bilder med piltangenterna.",
+          "description": "Skriv bilderna i redigeraren och skilj dem åt med tre bindestreck (---) på en egen rad. Gå till presentationsläget och bläddra med piltangenterna.",
           "title": "Skapa och presentera bilder"
         }
       },
-      "title": "Presentationer"
+      "title": "Bildspel i Markdown"
     },
     "unitUse": {
       "steps": {
         "intro": {
           "title": "Decentraliserad tjänst",
-          "description": "Denna CryptPad-instans är unik — den finns bara på denna Deploy App-server. All data stannar på din egen infrastruktur och försvinner helt när servern stängs av. En ny server kan startas tom men annars identisk."
+          "description": "Teamets CryptDrive hör till den här Deploy App-miljön. Filerna finns kvar när tjänsten startas om. Ladda ner en säkerhetskopia innan miljön tas bort om du behöver behålla filerna."
         },
         "setup": {
           "title": "Rekommenderad användning — Exempel",
@@ -136,7 +136,7 @@
   "home": {
     "featuresTitle": "Hur man använder CryptPad",
     "launch": "Starta CryptPad!",
-    "loginAction": "Logga in på CryptPad",
+    "loginAction": "Öppna CryptPad",
     "loginInfo": "Certifikatinloggning som {{callsign}}"
   },
   "onboarding": {
@@ -153,7 +153,7 @@
     "step": "Steg",
     "steps": {
       "createDoc": {
-        "description": "Klicka på '+'-knappen på instrumentpanelen för att skapa ett nytt dokument. Välj från textdokument, kodredigerare, kalkylblad, kanban-tavlor, presentationer, whiteboards, formulär och mer. Alla dokument krypteras automatiskt.",
+        "description": "Välj Ny i CryptDrive. Välj Rich text för ett textdokument, Kod för källkod, Kanban för uppgifter, Formulär för en enkät eller Markdown bilder för ett bildspel. Du kan också skapa en whiteboard eller ett diagram.",
         "title": "Skapa ditt första dokument"
       },
       "dashboard": {
@@ -165,7 +165,7 @@
         "title": "Dela med ditt team"
       },
       "signIn": {
-        "description": "CryptPad är integrerat med Deploy Apps certifikatbaserade autentisering. Klicka bara på 'Logga in på CryptPad' så autentiseras du automatiskt med dina Deploy App-uppgifter. Inget separat konto eller lösenord behövs.",
+        "description": "Välj Öppna CryptPad. Om webbläsaren frågar efter ett certifikat väljer du klientcertifikatet för din anropssignal. Bekräfta anropssignalen i Keycloak för att öppna CryptDrive. Din personliga enhet och varje teamenhet har som standard 250 MB lagringsutrymme.",
         "title": "Logga in med Deploy App"
       },
       "welcome": {

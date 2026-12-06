@@ -22,3 +22,15 @@ class ClientDataResponse(BaseModel):  # pylint: disable=too-few-public-methods
     model_config = ConfigDict(extra="forbid")
 
     data: ClientDataPayload
+
+
+class AdminClientDataPayload(ClientDataPayload):
+    """Additional context supplied only through the platform admin callback."""
+
+    admin: bool
+
+
+class AdminClientDataResponse(BaseModel):  # pylint: disable=too-few-public-methods
+    """Admin metadata for the Deploy App."""
+
+    data: AdminClientDataPayload

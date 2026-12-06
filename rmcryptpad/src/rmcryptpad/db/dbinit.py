@@ -14,11 +14,9 @@ from sqlmodel import SQLModel
 
 from .base import ORMBaseModel
 from .engine import EngineWrapper
-from .oidc_code import OIDCAuthorizationCode
 from .product import Product
-from .user import User
 
-_ = (OIDCAuthorizationCode, Product, User)
+_ = Product  # Register the product table with SQLModel.
 
 
 async def init_db() -> None:

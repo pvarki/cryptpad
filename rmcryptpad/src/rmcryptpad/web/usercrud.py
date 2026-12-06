@@ -1,92 +1,25 @@
-"""User lifecycle contract routes."""
+"""Acknowledge Rasenmaeher user lifecycle notifications."""
 
 from __future__ import annotations
 
-import datetime
-import logging
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
+from libpvarki.schemas.generic import OperationResultResponse
+from libpvarki.schemas.product import UserCRUDRequest
 
-from ..db.engine import EngineWrapper
-from ..db.errors import NotFound
-from ..db.user import User
-from ..schema import OperationResultResponse, UserCRUDRequest
-from .security import require_rm_caller, require_verified_mtls_header
+from .security import certified_user, require_rm_caller
 
-LOGGER = logging.getLogger(__name__)
-
-crudrouter = APIRouter(dependencies=[Depends(require_verified_mtls_header)])
+crudrouter = APIRouter(dependencies=[Depends(require_rm_caller)])
 
 
-@crudrouter.post("/created", response_model=OperationResultResponse)
-async def user_created(
-    user: UserCRUDRequest, request: Request
+@crudrouter.post("/created")
+@crudrouter.post("/revoked")
+@crudrouter.post("/promoted")
+@crudrouter.post("/demoted")
+@crudrouter.put("/updated")
+async def user_lifecycle(
+    _user: Annotated[UserCRUDRequest, Depends(certified_user)],
 ) -> OperationResultResponse:
-    """Create or refresh a callsign."""
-    require_rm_caller(request)
-    await User.create_or_update(
-        callsign=user.callsign, rmuuid=user.uuid, cert_pem=user.x509cert
-    )
-    return OperationResultResponse(success=True)
-
-
-@crudrouter.post("/revoked", response_model=OperationResultResponse)
-async def user_revoked(
-    user: UserCRUDRequest, request: Request
-) -> OperationResultResponse:
-    """Revoke a callsign."""
-    require_rm_caller(request)
-    try:
-        dbuser = await User.by_callsign(user.callsign, allow_inactive=True)
-    except NotFound:
-        dbuser = await User.create_or_update(
-            callsign=user.callsign, rmuuid=user.uuid, cert_pem=user.x509cert
-        )
-    dbuser.revoked = datetime.datetime.now(datetime.UTC)
-    with EngineWrapper.get_session() as session:
-        session.add(dbuser)
-        session.commit()
-        session.refresh(dbuser)
-    return OperationResultResponse(success=True)
-
-
-@crudrouter.post("/promoted", response_model=OperationResultResponse)
-async def user_promoted(
-    user: UserCRUDRequest, request: Request
-) -> OperationResultResponse:
-    """Promote a callsign to admin."""
-    require_rm_caller(request)
-    await User.create_or_update(
-        callsign=user.callsign,
-        rmuuid=user.uuid,
-        cert_pem=user.x509cert,
-        is_rmadmin=True,
-    )
-    return OperationResultResponse(success=True)
-
-
-@crudrouter.post("/demoted", response_model=OperationResultResponse)
-async def user_demoted(
-    user: UserCRUDRequest, request: Request
-) -> OperationResultResponse:
-    """Demote a callsign from admin."""
-    require_rm_caller(request)
-    await User.create_or_update(
-        callsign=user.callsign,
-        rmuuid=user.uuid,
-        cert_pem=user.x509cert,
-        is_rmadmin=False,
-    )
-    return OperationResultResponse(success=True)
-
-
-@crudrouter.put("/updated", response_model=OperationResultResponse)
-async def user_updated(
-    user: UserCRUDRequest, request: Request
-) -> OperationResultResponse:
-    """Refresh a callsign without migrating identity."""
-    require_rm_caller(request)
-    await User.create_or_update(
-        callsign=user.callsign, rmuuid=user.uuid, cert_pem=user.x509cert
-    )
+    """Keycloak owns sign-in and Rasenmaeher owns roles. Delivery may be retried."""
     return OperationResultResponse(success=True)

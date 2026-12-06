@@ -4,19 +4,19 @@
       "steps": {
         "onword": {
           "title": "Other File Formats",
-          "description": "While CryptPad doesn't support real-time browser editing of e.g. .docx files, you can share them on CryptDrive and edit them locally."
+          "description": "To share an existing file, upload it to CryptDrive. Recipients can download a copy and open it in a compatible app."
         },
         "collaborate": {
           "description": "Write a document simultaneously with others.",
           "title": "Real-time Collaboration"
         },
         "create": {
-          "description": "Click '+' in the dashboard and select 'Rich Text'. A new encrypted document will be created.",
+          "description": "In CryptDrive, choose New, then Rich text. Choose a blank document or a template and select Create.",
           "title": "Creating a Document"
         },
         "intro": {
-          "description": "CryptPad supports creating and editing Rich Text (RTF) documents in real-time directly in your browser.",
-          "title": "RTF Text Documents"
+          "description": "Use Rich text to write and format a document together in the browser. Everyone with an edit link sees changes as you type.",
+          "title": "Rich text documents"
         },
         "share": {
           "description": "You can also discuss the document directly inside the document editing view.",
@@ -54,28 +54,28 @@
       "steps": {
         "onword": {
           "title": "Other File Formats",
-          "description": "While CryptPad doesn't support real-time browser editing of e.g. PowerPoint files, you can share them on CryptDrive and edit and present them locally."
+          "description": "You can also upload a finished slide deck to CryptDrive. Share the file so others can download it and present it with the app that created it."
         },
         "create": {
-          "description": "Click '+' and select 'Slide'",
+          "description": "In CryptDrive, choose New, then Markdown slides. Choose a blank deck or a template and select Create.",
           "title": "Start Creating a Presentation"
         },
         "intro": {
-          "description": "CryptPad includes a Markdown-based presentation tool for quickly creating slide decks. Unlike traditional PowerPoint, you write your presentation as text and the tool places it into the presentation.",
-          "title": "Create Presentations"
+          "description": "Write headings, lists and other slide content in Markdown. The preview shows what your audience will see.",
+          "title": "Create a Markdown slide deck"
         },
         "present": {
-          "description": "Write your slides as text on the left as shown. Separate slides with '---'. Click 'Present' to enter fullscreen mode. Navigate slides with arrow keys.",
+          "description": "Write your slides in the editor and put three hyphens (---) on a line between slides. Enter presentation mode and use the arrow keys to move through the deck.",
           "title": "Create & Present Slides"
         }
       },
-      "title": "Presentations"
+      "title": "Markdown slides"
     },
     "unitUse": {
       "steps": {
         "intro": {
           "title": "Decentralized Service",
-          "description": "This CryptPad instance is unique — it exists only on this Deploy App server. All data stays on your own infrastructure and disappears completely when the server is shut down. A new server can be started empty but otherwise identical."
+          "description": "Your team’s CryptDrive belongs to this Deploy App deployment. Files survive service restarts. Download a backup before the deployment is deleted if you need to keep them."
         },
         "setup": {
           "title": "Recommended Usage — Example",
@@ -136,7 +136,7 @@
   "home": {
     "featuresTitle": "How to use CryptPad",
     "launch": "Launch CryptPad!",
-    "loginAction": "Log in to CryptPad",
+    "loginAction": "Open CryptPad",
     "loginInfo": "Certificate login as {{callsign}}"
   },
   "onboarding": {
@@ -153,7 +153,7 @@
     "step": "Step",
     "steps": {
       "createDoc": {
-        "description": "Click the '+' button on your dashboard to create a new document. Choose from rich text, code, spreadsheets, kanban boards, presentations, whiteboards, forms, and more. All documents are encrypted automatically.",
+        "description": "Choose New in CryptDrive. Select Rich text for a document, Code for source code, Kanban for tasks, Form for a questionnaire, or Markdown slides for a presentation. You can also create a whiteboard or a diagram.",
         "title": "Create Your First Document"
       },
       "dashboard": {
@@ -165,7 +165,7 @@
         "title": "Share with Your Team"
       },
       "signIn": {
-        "description": "CryptPad is integrated with Deploy App's certificate-based authentication. Simply click 'Log in to CryptPad' and you will be automatically authenticated using your Deploy App credentials. No separate account or password is needed.",
+        "description": "Choose Open CryptPad. If your browser asks, select the client certificate for your enrolled callsign. Confirm the callsign in Keycloak to open CryptDrive. Your personal drive and each team drive start with 250 MB of storage.",
         "title": "Sign In with Deploy App"
       },
       "welcome": {

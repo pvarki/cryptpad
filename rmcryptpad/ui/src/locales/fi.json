@@ -3,7 +3,7 @@
     "docs": {
       "steps": {
         "onword": {
-          "description": "Vaikka CryptPad ei tue esimerkiksi .docx-asiakirjojen muokkausta reaaliaikaisesti selaimellasi, voit toki jakaa niitä CryptDrivellä ja muokata niitä paikallisesti.",
+          "description": "Voit jakaa myös valmiin tiedoston lataamalla sen CryptDriveen. Vastaanottaja voi ladata kopion itselleen ja avata sen tiedostomuotoa tukevassa sovelluksessa.",
           "title": "Muut tiedostoformaatit"
         },
         "collaborate": {
@@ -11,12 +11,12 @@
           "title": "Reaaliaikainen yhteistyö"
         },
         "create": {
-          "description": "Klikkaa hallintapaneelissa '+' ja valitse 'Teksti'. Uusi salattu dokumentti luodaan.",
+          "description": "Valitse CryptDrivessa Uusi ja sitten Rich text. Valitse tyhjä asiakirja tai mallipohja ja paina Luo.",
           "title": "Dokumentin luominen"
         },
         "intro": {
-          "description": "CryptPad tukee Rich Text-(rtf) dokumenttien luontia ja muokkausta reaaliaikaisesti suoraan selaimesta.",
-          "title": "Rtf-tekstidokumentit"
+          "description": "Rich text -editorissa voitte kirjoittaa ja muotoilla asiakirjaa yhdessä selaimessa. Muokkauslinkin saaneet näkevät muutokset heti.",
+          "title": "Muotoillut tekstiasiakirjat"
         },
         "share": {
           "description": "Voit myös keskustella asiakirjasta suoraan asiakirjan muokkausruudussa.",
@@ -53,28 +53,28 @@
     "presentations": {
       "steps": {
         "onword": {
-          "description": "Vaikka CryptPad ei tue esimerkiksi Powerpointien muokkausta reaaliaikaisesti selaimellasi, voit toki jakaa niitä CryptDrivellä ja muokata sekä esittää niitä paikallisesti.",
+          "description": "Voit myös ladata valmiin diaesityksen CryptDriveen. Jaa tiedosto, niin vastaanottajat voivat ladata sen ja näyttää esityksen alkuperäisessä sovelluksessa.",
           "title": "Muut tiedostoformaatit"
         },
         "create": {
-          "description": "Klikkaa '+' ja valitse 'Dia'",
+          "description": "Valitse CryptDrivessa Uusi ja sitten Markdown-diat. Valitse tyhjä esitys tai mallipohja ja paina Luo.",
           "title": "Aloita diaesityksen luonti"
         },
         "intro": {
-          "description": "CryptPad sisältää Markdown-pohjaisen esitystyökalun, jolla voit luoda diaesityksiä nopeasti. Toisin kuin tavanomainen powerpoint, kirjoitat esityksesi tekstillä ja työkalu sijoittaa tekstisi esitykseen.",
-          "title": "Luo esityksiä"
+          "description": "Kirjoita diojen otsikot, luettelot ja muu sisältö Markdownilla. Esikatselusta näet, miltä diat näyttävät yleisölle.",
+          "title": "Luo Markdown-diaesitys"
         },
         "present": {
-          "description": "Kirjoita diasi tekstinä vasemmalle kuvan osoittamalla tavalla. Diojen erotus tapahtuu merkinnällä '---'.Klikkaa 'Esitä'-painiketta siirtyäksesi koko nayton esitystilaan. Navigoi dioja nuolinäppäimilla.",
+          "description": "Kirjoita diat editorissa ja erota ne toisistaan kirjoittamalla omalle riville kolme yhdysmerkkiä (---). Siirry esitystilaan ja vaihda diaa nuolinäppäimillä.",
           "title": "Luo ja esitä dioja"
         }
       },
-      "title": "Esitykset"
+      "title": "Markdown-diat"
     },
     "unitUse": {
       "steps": {
         "intro": {
-          "description": "Tämä Cryptpad-instanssi on uniikki eli mukana vain tässä Deploy App-palvelimessa. Kaikki data pysyy omassa infrastruktuurissa - ja katoaa täysin, kun palvelin suljetaan. Uusi palvelin voidaan helposti luoda tyhjänä mutta muutoin samanlaisena.",
+          "description": "Tiimisi CryptDrive kuuluu tähän Deploy App -ympäristöön. Tiedostot säilyvät palvelun uudelleenkäynnistyksessä. Lataa varmuuskopio ennen ympäristön poistamista, jos haluat säilyttää tiedostot.",
           "title": "Hajautettu palvelu"
         },
         "setup": {
@@ -136,7 +136,7 @@
   "home": {
     "featuresTitle": "CryptPadin käyttö",
     "launch": "Avaa CryptPad!",
-    "loginAction": "Kirjaudu CryptPadiin!",
+    "loginAction": "Avaa CryptPad",
     "loginInfo": "Tunnistaudut peitenimellä {{callsign}}"
   },
   "onboarding": {
@@ -153,7 +153,7 @@
     "step": "Vaihe",
     "steps": {
       "createDoc": {
-        "description": "Klikkaa '+'-painiketta hallintapaneelissa luodaksesi uuden dokumentin. Valitse tekstidokumenteista, koodieditorista, taulukoista, kanban-tauluista, esityksistä, piirtotauluista, lomakkeista ja muista. Kaikki dokumentit salataan automaattisesti.",
+        "description": "Valitse CryptDrivessa Uusi. Valitse Rich text tekstiasiakirjalle, Koodi lähdekoodille, Kanban tehtäville, Lomake kyselylle tai Markdown-diat esitykselle. Voit myös luoda tussitaulun tai kaavion.",
         "title": "Luo ensimmäinen dokumentti"
       },
       "dashboard": {
@@ -165,7 +165,7 @@
         "title": "Jaa tiimisi kanssa"
       },
       "signIn": {
-        "description": "CryptPad on integroitu Deploy Appin sertifikaattipohjaiseen kirjautumiseen. Klikkaa 'Avaa CryptPad!' ja kirjaudut automaattisesti Deploy App -tunnuksillasi. Erillistä tiliä tai salasanaa ei tarvita.",
+        "description": "Valitse Avaa CryptPad. Jos selain pyytää varmennetta, valitse oman kutsumerkkisi asiakasvarmenne. Tarkista kutsumerkki Keycloakissa ja vahvista kirjautuminen, niin CryptDrive avautuu. Henkilökohtaisen levysi ja jokaisen tiimilevyn oletustallennustila on 250 Mt.",
         "title": "Kirjaudu Deploy Appilla"
       },
       "welcome": {

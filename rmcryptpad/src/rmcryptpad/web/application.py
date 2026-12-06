@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -13,15 +12,12 @@ from fastapi.staticfiles import StaticFiles
 from .. import __version__
 from ..config import RMCryptPadSettings
 from ..db.dbinit import init_db
-from ..oidc.keys import OIDCKeyManager
 from .clients import router as clientsrouter
-from .clients import router_admin as clientsrouter_admin
 from .description import router as descriptionsrouter
 from .description import router_v2 as descriptionsrouterv2
 from .health import router as healthrouter
 from .instructions import router as instructionsrouter
 from .interop import interoprouter
-from .oidc import router as oidcrouter
 from .usercrud import crudrouter
 
 LOGGER = logging.getLogger(__name__)
@@ -29,10 +25,9 @@ LOGGER = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def app_lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Initialize the database and OIDC key manager on startup."""
+    """Initialize the product integration database on startup."""
     _ = app
-    await asyncio.gather(init_db())
-    OIDCKeyManager.singleton()
+    await init_db()
     yield None
 
 
@@ -57,8 +52,6 @@ def get_app_no_init() -> FastAPI:
     app.include_router(descriptionsrouter, prefix="/api/v1", tags=["description"])
     app.include_router(descriptionsrouterv2, prefix="/api/v2", tags=["description"])
     app.include_router(clientsrouter, prefix="/api/v2", tags=["clients"])
-    app.include_router(clientsrouter_admin, prefix="/api/v2", tags=["admin-clients"])
-    app.include_router(oidcrouter, tags=["oidc"])
     return app
 
 

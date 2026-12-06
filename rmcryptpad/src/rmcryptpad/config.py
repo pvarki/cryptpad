@@ -55,18 +55,21 @@ class RMCryptPadSettings(BaseSettings):
     )
     public_url: str = "https://cryptpad.localhost:8443"
     public_sandbox_url: str = "https://sandbox.cryptpad.localhost:8443"
-    docs_url: str = "https://docs.cryptpad.org/en/admin_guide/installation.html"
+    docs_url: str = "https://docs.opendefence.fi/{language}/guides/cryptpad-guide"
     ui_dir: str = "/opt/ui/cryptpad"
-    oidc_issuer: str = "https://rmcryptpad.localhost:8443"
-    oidc_internal_url: Optional[str] = Field(
-        default=None,
-        description="Base URL for server to server OIDC calls, if empty oidc_issuer is used.",
+    oidc_issuer: str = Field(
+        default="https://keycloak.localhost:9443/realms/RASENMAEHER",
+        description="Platform Keycloak issuer advertised to clients",
     )
-    oidc_key_dir: str = "/data/oidc"
-    oidc_client_id: str = "cryptpad"
-    oidc_client_secret: str = "cryptpad-secret"
-    oidc_code_ttl_seconds: int = 300
-    oidc_token_ttl_seconds: int = 3600
+
+    @property
+    def login_url(self) -> str:
+        """Open the certificate-backed sign-in page."""
+        return self.public_url.rstrip("/") + "/login/"
+
+    def docs_for(self, language: str) -> str:
+        """Resolve the configured user guide for a supported language."""
+        return self.docs_url.replace("{language}", language)
 
     model_config = SettingsConfigDict(env_prefix="RMCRYPTPAD_", extra="ignore")
 
