@@ -128,6 +128,11 @@ class OIDCProvider:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail="Missing redirect_uri"
             )
+        # Any web page can start a sign-in, so send codes only to the CryptPad SSO callback.
+        if redirect_uri != f"{self.settings.public_url.rstrip('/')}/ssoauth":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Unknown redirect_uri"
+            )
         code_challenge = params.get("code_challenge")
         code_challenge_method = params.get("code_challenge_method") or "S256"
         if code_challenge_method != "S256" or not code_challenge:

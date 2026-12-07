@@ -248,7 +248,7 @@ value = b"correct-horse-battery-staple"
 print(base64.urlsafe_b64encode(hashlib.sha256(value).digest()).decode("utf-8").rstrip("="))
 PY
 )"
-REDIRECT_URI="https://cryptpad.localhost:${PORT}/ssoauth/"
+REDIRECT_URI="${CPAD_MAIN_DOMAIN}/ssoauth"
 AUTHZ_HEADERS="${TMP_DIR}/authz.headers"
 
 curl -sS \
