@@ -1,8 +1,9 @@
 import { createContext, useContext, ReactNode, useMemo } from "react";
 
 export interface CryptPadCardData {
-  url: string;
-  sandbox_url: string;
+  // Both are missing until /instructions/data/cryptpad has returned
+  url?: string;
+  sandbox_url?: string;
 }
 
 export interface MetaData {
@@ -34,7 +35,8 @@ export const useMeta = () => {
   return context;
 };
 
-export function buildLoginUrl(url: string): string {
+export function buildLoginUrl(url?: string): string | undefined {
+  if (!url) return undefined;
   try {
     return new URL("/login/", url).toString();
   } catch {

@@ -210,13 +210,13 @@ function getFeatureSteps(featureKey: string): FeatureStepDef[] {
 }
 
 interface HomePageProps {
-  data: CryptPadCardData;
+  data?: CryptPadCardData;
 }
 
 export const HomePage = ({ data }: HomePageProps) => {
   const { t } = useTranslation(PRODUCT_SHORTNAME);
   const meta = useMeta();
-  const loginUrl = buildLoginUrl(data.url);
+  const loginUrl = buildLoginUrl(data?.url);
 
   const [activeFeature, setActiveFeature] = useState<string | null>(null);
 
@@ -251,9 +251,13 @@ export const HomePage = ({ data }: HomePageProps) => {
           href={loginUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full"
+          aria-disabled={!loginUrl}
+          className={
+            loginUrl ? "w-full" : "w-full pointer-events-none opacity-60"
+          }
         >
           <Button
+            disabled={!loginUrl}
             variant="outline"
             size="lg"
             className="w-full h-auto py-6 cursor-pointer border-2 border-primary/30 hover:border-primary hover:bg-primary/10 hover:shadow-[0_0_18px_2px_hsl(var(--primary)/0.25)] transition-all duration-200 rounded-xl group"
