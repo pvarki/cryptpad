@@ -26,7 +26,7 @@ function RootLayoutComponent() {
 }
 
 interface Props {
-  data: CryptPadCardData;
+  data?: CryptPadCardData;
   meta: MetaData;
 }
 
