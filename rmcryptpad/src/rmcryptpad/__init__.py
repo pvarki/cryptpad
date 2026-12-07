@@ -1,3 +1,3 @@
 """rmcryptpad package."""
 
-__version__ = "1.1.1+261208"
+__version__ = "1.1.2+261208"

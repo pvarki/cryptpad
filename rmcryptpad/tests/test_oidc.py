@@ -30,12 +30,14 @@ def _fingerprint_header(cert_pem: str) -> str:
 
 def _configure_oidc(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("RMCRYPTPAD_OIDC_KEY_DIR", str(tmp_path))
+    monkeypatch.setenv("RMCRYPTPAD_PUBLIC_URL", "https://cryptpad.localhost")
     monkeypatch.setenv("RMCRYPTPAD_OIDC_ISSUER", "https://rmcryptpad.localhost:8443")
     monkeypatch.setenv("RMCRYPTPAD_OIDC_CLIENT_ID", "cryptpad")
     monkeypatch.setenv("RMCRYPTPAD_OIDC_CLIENT_SECRET", "cryptpad-secret")
     monkeypatch.setenv("RMCRYPTPAD_OIDC_CODE_TTL_SECONDS", "300")
     monkeypatch.setenv("RMCRYPTPAD_OIDC_TOKEN_TTL_SECONDS", "3600")
-    RMCryptPadSettings._singleton = None  # pylint: disable=protected-access
+    # setattr restores the cached settings after the test, so these values do not leak.
+    monkeypatch.setattr(RMCryptPadSettings, "_singleton", None)
     OIDCKeyManager._singleton = None  # pylint: disable=protected-access
 
 
@@ -191,6 +193,55 @@ def test_authorize_issues_code_for_active_callsign(
     assert query["state"] == ["state-a"]
     assert query["code"]
     assert verifier
+
+
+@pytest.mark.parametrize(
+    "redirect_uri",
+    [
+        "https://evil.example/ssoauth",
+        "https://cryptpad.localhost.evil.example/ssoauth",
+        "https://cryptpad.localhost/ssoauth/",
+        "https://cryptpad.localhost/ssoauth?next=https://evil.example",
+        "https://cryptpad.localhost/",
+        "http://cryptpad.localhost/ssoauth",
+    ],
+)
+def test_authorize_rejects_foreign_redirect_uri(
+    dbinstance: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, redirect_uri: str
+) -> None:
+    """Verify authorize sends no code to an address other than the CryptPad callback."""
+    _ = dbinstance
+    _configure_oidc(monkeypatch, tmp_path)
+    app = get_app_no_init()
+    cert_pem = build_cert_pem("VIRTA-1")
+    _, challenge = _pkce_pair()
+
+    with TestClient(app) as client:
+        assert (
+            client.post(
+                "/api/v1/users/created",
+                headers=rm_headers(),
+                json={"uuid": "uuid-1", "callsign": "VIRTA-1", "x509cert": cert_pem},
+            ).status_code
+            == 200
+        )
+        response = client.get(
+            "/oidc/authorize",
+            headers=_user_headers("VIRTA-1"),
+            params={
+                "client_id": "cryptpad",
+                "redirect_uri": redirect_uri,
+                "response_type": "code",
+                "scope": "openid profile",
+                "code_challenge": challenge,
+                "code_challenge_method": "S256",
+                "state": "state-a",
+            },
+            follow_redirects=False,
+        )
+
+    assert response.status_code == 400
+    assert "location" not in response.headers
 
 
 def test_authorize_rejects_mismatched_certificate_fingerprint(
