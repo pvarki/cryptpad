@@ -24,6 +24,45 @@
              return [ `default-src 'self' ${domain}`, `style-src 'unsafe-inline' 'self' ${domain}`, `font-src 'self' data: ${domain}`, `child-src ${domain}`, `frame-src 'self' blob: ${sandbox}`, `connect-src 'self' blob: ${domain} ${sandbox} ${accounts_api} ${wsURL}`, `img-src 'self' data: blob: ${domain}`, `media-src blob:`, Env.enableEmbedding ? `frame-ancestors 'self' ${Env.protocol} vector:` : `frame-ancestors 'self' ${domain}`, `worker-src 'self'`, "" ];
          };
          Default.contentSecurity = function(Env) {
+--- a/node_modules/cryptpad-server/build/front.worker.js
++++ b/node_modules/cryptpad-server/build/front.worker.js
+@@ -1268,6 +1268,10 @@
+             sandbox = sandbox && sandbox !== domain ? sandbox : "";
+             var accounts_api = Env.accounts_api || "";
+             var wsURL = domain.replace("https://", "wss://").replace("http://", "ws://");
++            // externalWebsocketURL can be on another host
++            if (/^wss?:\/\//.test(Env.websocketPath || "")) {
++                wsURL += " " + Env.websocketPath;
++            }
+             return [ `default-src 'none'`, `style-src 'unsafe-inline' 'self' ${domain}`, `font-src 'self' data: ${domain}`, `child-src ${domain}`, `frame-src 'self' blob: ${sandbox}`, `connect-src 'self' blob: ${domain} ${sandbox} ${accounts_api} ${wsURL}`, `img-src 'self' data: blob: ${domain}`, `media-src blob:`, Env.enableEmbedding ? `frame-ancestors 'self' ${Env.protocol} vector:` : `frame-ancestors 'self' ${domain}`, `worker-src 'self'`, "" ];
+         };
+         Default.contentSecurity = function(Env) {
+--- a/node_modules/cryptpad-server/build/ws.worker.js
++++ b/node_modules/cryptpad-server/build/ws.worker.js
+@@ -23893,6 +23893,10 @@
+             sandbox = sandbox && sandbox !== domain ? sandbox : "";
+             var accounts_api = Env.accounts_api || "";
+             var wsURL = domain.replace("https://", "wss://").replace("http://", "ws://");
++            // externalWebsocketURL can be on another host
++            if (/^wss?:\/\//.test(Env.websocketPath || "")) {
++                wsURL += " " + Env.websocketPath;
++            }
+             return [ `default-src 'none'`, `style-src 'unsafe-inline' 'self' ${domain}`, `font-src 'self' data: ${domain}`, `child-src ${domain}`, `frame-src 'self' blob: ${sandbox}`, `connect-src 'self' blob: ${domain} ${sandbox} ${accounts_api} ${wsURL}`, `img-src 'self' data: blob: ${domain}`, `media-src blob:`, Env.enableEmbedding ? `frame-ancestors 'self' ${Env.protocol} vector:` : `frame-ancestors 'self' ${domain}`, `worker-src 'self'`, "" ];
+         };
+         Default.contentSecurity = function(Env) {
+--- a/node_modules/cryptpad-server/build/storage.cluster.js
++++ b/node_modules/cryptpad-server/build/storage.cluster.js
+@@ -2464,6 +2464,10 @@
+             sandbox = sandbox && sandbox !== domain ? sandbox : "";
+             var accounts_api = Env.accounts_api || "";
+             var wsURL = domain.replace("https://", "wss://").replace("http://", "ws://");
++            // externalWebsocketURL can be on another host
++            if (/^wss?:\/\//.test(Env.websocketPath || "")) {
++                wsURL += " " + Env.websocketPath;
++            }
+             return [ `default-src 'self' ${domain}`, `style-src 'unsafe-inline' 'self' ${domain}`, `font-src 'self' data: ${domain}`, `child-src ${domain}`, `frame-src 'self' blob: ${sandbox}`, `connect-src 'self' blob: ${domain} ${sandbox} ${accounts_api} ${wsURL}`, `img-src 'self' data: blob: ${domain}`, `media-src blob:`, Env.enableEmbedding ? `frame-ancestors 'self' ${Env.protocol} vector:` : `frame-ancestors 'self' ${domain}`, `worker-src 'self'`, "" ];
+         };
+         Default.contentSecurity = function(Env) {
 --- a/src/common/outer/http-command.js
 +++ b/src/common/outer/http-command.js
 @@ -7,16 +7,8 @@
