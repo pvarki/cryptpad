@@ -29,8 +29,10 @@ RUN npm ci --include=dev \
     && npm ci --prefix lib/plugins/sso --omit=dev
 COPY docker/cryptpad/recheck-websocket.patch /tmp/recheck-websocket.patch
 COPY docker/cryptpad/keycloak-only-registration.patch /tmp/keycloak-only-registration.patch
+COPY docker/cryptpad/external-websocket.patch /tmp/external-websocket.patch
 RUN patch --batch --fuzz=0 -p1 < /tmp/recheck-websocket.patch \
     && patch --batch --fuzz=0 -p1 < /tmp/keycloak-only-registration.patch \
+    && patch --batch --fuzz=0 -p1 < /tmp/external-websocket.patch \
     && npm run api \
     && npm run install:components \
     && npm prune --omit=dev \

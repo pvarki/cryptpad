@@ -1,0 +1,47 @@
+--- a/node_modules/cryptpad-server/build/front.js
++++ b/node_modules/cryptpad-server/build/front.js
+@@ -4111,6 +4111,10 @@
+             sandbox = sandbox && sandbox !== domain ? sandbox : "";
+             var accounts_api = Env.accounts_api || "";
+             var wsURL = domain.replace("https://", "wss://").replace("http://", "ws://");
++            // externalWebsocketURL can be on another host
++            if (/^wss?:\/\//.test(Env.websocketPath || "")) {
++                wsURL += " " + Env.websocketPath;
++            }
+             return [ `default-src 'self' ${domain}`, `style-src 'unsafe-inline' 'self' ${domain}`, `font-src 'self' data: ${domain}`, `child-src ${domain}`, `frame-src 'self' blob: ${sandbox}`, `connect-src 'self' blob: ${domain} ${sandbox} ${accounts_api} ${wsURL}`, `img-src 'self' data: blob: ${domain}`, `media-src blob:`, Env.enableEmbedding ? `frame-ancestors 'self' ${Env.protocol} vector:` : `frame-ancestors 'self' ${domain}`, `worker-src 'self'`, "" ];
+         };
+         Default.contentSecurity = function(Env) {
+--- a/node_modules/cryptpad-server/build/http.worker.js
++++ b/node_modules/cryptpad-server/build/http.worker.js
+@@ -3540,6 +3540,10 @@
+             sandbox = sandbox && sandbox !== domain ? sandbox : "";
+             var accounts_api = Env.accounts_api || "";
+             var wsURL = domain.replace("https://", "wss://").replace("http://", "ws://");
++            // externalWebsocketURL can be on another host
++            if (/^wss?:\/\//.test(Env.websocketPath || "")) {
++                wsURL += " " + Env.websocketPath;
++            }
+             return [ `default-src 'self' ${domain}`, `style-src 'unsafe-inline' 'self' ${domain}`, `font-src 'self' data: ${domain}`, `child-src ${domain}`, `frame-src 'self' blob: ${sandbox}`, `connect-src 'self' blob: ${domain} ${sandbox} ${accounts_api} ${wsURL}`, `img-src 'self' data: blob: ${domain}`, `media-src blob:`, Env.enableEmbedding ? `frame-ancestors 'self' ${Env.protocol} vector:` : `frame-ancestors 'self' ${domain}`, `worker-src 'self'`, "" ];
+         };
+         Default.contentSecurity = function(Env) {
+--- a/src/common/outer/http-command.js
++++ b/src/common/outer/http-command.js
+@@ -7,16 +7,8 @@
+ 
+     const getApiOrigin = function () {
+         if (!Object.keys(ApiConfig).length) { return; }
+-        var url;
+-        var unsafeOriginURL = new URL(ApiConfig.httpUnsafeOrigin);
+-        try {
+-            url = new URL(ApiConfig.websocketPath, ApiConfig.httpUnsafeOrigin);
+-            url.protocol = unsafeOriginURL.protocol;
+-            return url.origin;
+-        } catch (err) {
+-            console.error(err);
+-            return ApiConfig.httpUnsafeOrigin;
+-        }
++        // /api/auth stays on the main host when the WebSocket is on another one
++        return ApiConfig.httpUnsafeOrigin;
+     };
+     var API_ORIGIN = getApiOrigin();
+ 
