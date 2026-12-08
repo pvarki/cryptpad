@@ -20,7 +20,9 @@ repos:
     -   id: check-ast
     -   id: check-toml
     -   id: trailing-whitespace
+        exclude: \.patch$  # blank context lines are a single space
     -   id: end-of-file-fixer
+        exclude: \.patch$  # blank context lines are a single space
     -   id: check-yaml
     -   id: check-added-large-files
         args:
