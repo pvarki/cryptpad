@@ -8,7 +8,7 @@ The Deploy App product card opens the guide. **Open CryptPad** goes to the main 
 
 The server rechecks the certificate of each open WebSocket once a minute through the RASENMAEHER API (`CRYPTPAD_CERT_CHECK_URL`) and closes the socket when the certificate is revoked or expired. A healthy socket stays open. Without `CRYPTPAD_CERT_CHECK_URL`, the server closes each socket after 59 s so that the ingress rechecks the certificate, and the editor briefly shows **Reconnecting**.
 
-HTTP and WebSocket traffic share port 3000. Set `CRYPTPAD_PUBLIC_ORIGIN` and `CRYPTPAD_SANDBOX_ORIGIN` to the public HTTPS origins. The frontend, core and storage processes communicate inside the pod over loopback.
+HTTP and WebSocket traffic share port 3000. Set `CRYPTPAD_PUBLIC_ORIGIN` and `CRYPTPAD_SANDBOX_ORIGIN` to the public HTTPS origins. The frontend, core and storage processes communicate inside the pod over loopback. Set `CRYPTPAD_WEBSOCKET_URL` (for example `wss://<host>/cryptpad_websocket`) to serve the WebSocket from another host; unset, browsers use `/cryptpad_websocket` on the public origin.
 
 ## Interactive standalone Compose
 
