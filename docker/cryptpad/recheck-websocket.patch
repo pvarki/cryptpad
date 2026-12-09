@@ -1,27 +1,41 @@
 --- a/node_modules/cryptpad-server/build/front.js
 +++ b/node_modules/cryptpad-server/build/front.js
-@@ -5379,4 +5379,33 @@
+@@ -5379,4 +5379,47 @@
              }, 5e3);
              Env.wss.on("connection", (socket, req) => {
++                const serial = req.headers["x-cryptpad-ws-serial"];
++                const statusURL = process.env.CRYPTPAD_WS_STATUS_URL;
 +                const pem = req.headers["x-forwarded-tls-client-cert"];
 +                const checkURL = process.env.CRYPTPAD_CERT_CHECK_URL;
++                const timeout = () => AbortSignal.timeout(10_000);
 +                let notAfter = 0;
-+                try {
-+                    // Traefik sends the url-escaped base64 DER chain; the leaf is first
-+                    const der = Buffer.from(decodeURIComponent(pem).split(",")[0], "base64");
-+                    notAfter = Date.parse(new (require("node:crypto").X509Certificate)(der).validTo);
-+                } catch (e) {}
++                let check = null;
++                if (serial && statusURL) {
++                    // Ticket socket on the base host: rmapi gave the serial
++                    notAfter = Number(req.headers["x-cryptpad-ws-not-after"]) * 1000 || 0;
++                    check = () => fetch(statusURL + encodeURIComponent(serial), { signal: timeout() })
++                        .then(res => res.status === 200 ? "ok" : res.status === 403 ? "invalid" : "error");
++                } else if (pem && checkURL) {
++                    try {
++                        // Traefik sends the url-escaped base64 DER chain; the leaf is first
++                        const der = Buffer.from(decodeURIComponent(pem).split(",")[0], "base64");
++                        notAfter = Date.parse(new (require("node:crypto").X509Certificate)(der).validTo);
++                    } catch (e) {}
++                    if (notAfter) {
++                        check = () => fetch(checkURL, { headers: { "X-Forwarded-Tls-Client-Cert": pem }, signal: timeout() })
++                            .then(res => res.status === 200 && res.headers.get("callsign-valid-reason") || "error");
++                    }
++                }
 +                const timers = [];
-+                if (checkURL && notAfter) {
++                if (check) {
 +                    // Recheck the certificate in place so healthy sockets stay open.
 +                    let failures = 0;
 +                    timers.push(setInterval(() => {
-+                        if (Date.now() >= notAfter) { return socket.close(4401, 'Certificate expired'); }
-+                        fetch(checkURL, { headers: { "X-Forwarded-Tls-Client-Cert": pem }, signal: AbortSignal.timeout(10_000) }).then(res => {
-+                            const reason = res.status === 200 && res.headers.get("callsign-valid-reason");
++                        if (notAfter && Date.now() >= notAfter) { return socket.close(4401, 'Certificate expired'); }
++                        check().then(reason => {
 +                            if (reason === "ok") { failures = 0; return; }
 +                            if (reason === "invalid" || reason === "no_cert") { return socket.close(4401, 'Certificate revoked'); }
-+                            throw new Error(reason || res.status);
++                            throw new Error(reason);
 +                        }).catch(() => {
 +                            if (++failures >= 3) { socket.close(1013, 'Certificate check unavailable'); }
 +                        });
