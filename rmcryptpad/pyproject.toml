@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "rmcryptpad"
-version = "2.0.0+261206"
+version = "2.1.0+261211"
 description = "Deploy App integration layer for CryptPad"
 authors = ["ElderX <elderx@example.com>"]
 readme = "README.md"
