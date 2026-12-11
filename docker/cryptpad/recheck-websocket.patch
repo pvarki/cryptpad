@@ -1,15 +1,39 @@
 --- a/node_modules/cryptpad-server/build/front.js
 +++ b/node_modules/cryptpad-server/build/front.js
-@@ -5380,2 +5380,9 @@
+@@ -5379,4 +5379,33 @@
+             }, 5e3);
              Env.wss.on("connection", (socket, req) => {
-+                // Renew at the public ingress so it rechecks the certificate.
-+                const renewal = setTimeout(() => socket.close(1012, 'Certificate recheck'), 59_000);
-+                const deadline = setTimeout(() => socket.terminate(), 60_000);
-+                socket.once('close', () => {
-+                    clearTimeout(renewal);
-+                    clearTimeout(deadline);
-+                });
++                const pem = req.headers["x-forwarded-tls-client-cert"];
++                const checkURL = process.env.CRYPTPAD_CERT_CHECK_URL;
++                let notAfter = 0;
++                try {
++                    // Traefik sends the url-escaped base64 DER chain; the leaf is first
++                    const der = Buffer.from(decodeURIComponent(pem).split(",")[0], "base64");
++                    notAfter = Date.parse(new (require("node:crypto").X509Certificate)(der).validTo);
++                } catch (e) {}
++                const timers = [];
++                if (checkURL && notAfter) {
++                    // Recheck the certificate in place so healthy sockets stay open.
++                    let failures = 0;
++                    timers.push(setInterval(() => {
++                        if (Date.now() >= notAfter) { return socket.close(4401, 'Certificate expired'); }
++                        fetch(checkURL, { headers: { "X-Forwarded-Tls-Client-Cert": pem }, signal: AbortSignal.timeout(10_000) }).then(res => {
++                            const reason = res.status === 200 && res.headers.get("callsign-valid-reason");
++                            if (reason === "ok") { failures = 0; return; }
++                            if (reason === "invalid" || reason === "no_cert") { return socket.close(4401, 'Certificate revoked'); }
++                            throw new Error(reason || res.status);
++                        }).catch(() => {
++                            if (++failures >= 3) { socket.close(1013, 'Certificate check unavailable'); }
++                        });
++                    }, 59_000));
++                } else {
++                    // Renew at the public ingress so it rechecks the certificate.
++                    timers.push(setTimeout(() => socket.close(1012, 'Certificate recheck'), 59_000));
++                    timers.push(setTimeout(() => socket.terminate(), 60_000));
++                }
++                socket.once('close', () => timers.forEach(clearTimeout));
                  if (!Env.active) {
+                     return;
 --- a/node_modules/netflux-websocket/netflux-client.js
 +++ b/node_modules/netflux-websocket/netflux-client.js
 @@ -569,2 +569,3 @@
