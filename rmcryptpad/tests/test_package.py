@@ -8,7 +8,7 @@ from rmcryptpad.config import RMCryptPadSettings
 
 def test_version() -> None:
     """Verify the package version string."""
-    assert __version__ == "2.1.1+261227"
+    assert __version__ == "2.1.2+261227"
 
 
 def test_settings_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
