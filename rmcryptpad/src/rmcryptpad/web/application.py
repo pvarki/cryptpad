@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__
+from rmcryptpad import __version__
 from ..config import RMCryptPadSettings
 from ..db.dbinit import init_db
 from .clients import router as clientsrouter
