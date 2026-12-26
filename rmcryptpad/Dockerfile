@@ -5,7 +5,8 @@ FROM ${NODE_IMAGE} AS ui-builder
 
 WORKDIR /build/rmcryptpad/ui
 
-COPY rmcryptpad/ui/package.json rmcryptpad/ui/pnpm-lock.yaml ./
+COPY rmcryptpad/ui/package.json rmcryptpad/ui/pnpm-lock.yaml rmcryptpad/ui/pnpm-workspace.yaml ./
+COPY rmcryptpad/ui/patches/ ./patches/
 RUN npm install -g pnpm@10 \
     && pnpm install --frozen-lockfile
 
